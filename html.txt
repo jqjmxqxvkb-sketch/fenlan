@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>特定技能2号 建築分野 模擬試験 | JAC CBT</title>
+    <!-- 支持iOS/Android 添加到主屏幕 (像App一样) -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="建築2号試験">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%231a6d8f'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-weight='bold'%3E建%3C/text%3E%3C/svg%3E">
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background: #eef2f5;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', system-ui, -apple-system, BlinkMacSystemFont, 'Noto Sans JP', sans-serif;
+            margin: 0;
+            padding: 20px 16px 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        /* 考试卡片容器 */
+        .exam-container {
+            max-width: 1000px;
+            width: 100%;
+            background: white;
+            border-radius: 42px;
+            box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            padding: 20px 24px 32px;
+            transition: all 0.2s;
+        }
+        /* 头部 */
+        .exam-header {
+            border-bottom: 3px solid #1e4a76;
+            padding-bottom: 12px;
+            margin-bottom: 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .title-section h1 {
+            font-size: 1.65rem;
+            margin: 0 0 5px 0;
+            color: #0f2c3d;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+        }
+        .title-section p {
+            margin: 0;
+            color: #2c5a7a;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+        .score-area {
+            background: #1e4a7622;
+            padding: 8px 18px;
+            border-radius: 60px;
+            font-weight: 800;
+            font-size: 1rem;
+            color: #0a2f44;
+        }
+        /* 问题卡片 */
+        .question-card {
+            background: #f9fbfd;
+            border-radius: 28px;
+            padding: 18px 22px;
+            margin-bottom: 28px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+            border: 1px solid #e2edf2;
+            transition: 0.1s;
+        }
+        .q-text {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #003057;
+            margin-bottom: 20px;
+            line-height: 1.4;
+            background: #eef3fc;
+            padding: 12px 18px;
+            border-radius: 24px;
+            border-left: 6px solid #2878b0;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 8px 0 8px;
+        }
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: white;
+            border: 1.5px solid #cbdde6;
+            border-radius: 60px;
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 600;
+            color: #1e4663;
+        }
+        .option:hover {
+            background: #e6f0f9;
+            border-color: #2c7ab1;
+            transform: scale(0.99);
+        }
+        input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #1f6e9c;
+            margin: 0;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .option label {
+            flex: 1;
+            cursor: pointer;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+            color: #1a3c55;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+        /* 错误反馈样式 */
+        .mistake-feedback {
+            margin-top: 16px;
+            background: #fff1f0;
+            border-left: 5px solid #d9534f;
+            padding: 12px 18px;
+            border-radius: 20px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: #b13b37;
+            display: none;
+        }
+        .mistake-feedback.show {
+            display: block;
+        }
+        .feedback-correct {
+            background: #e0f3e8;
+            border-left-color: #2c8c5a;
+            color: #186b4b;
+        }
+        /* 按钮组 */
+        .action-buttons {
+            display: flex;
+            gap: 18px;
+            justify-content: center;
+            margin: 20px 0 15px;
+            flex-wrap: wrap;
+        }
+        button {
+            font-weight: 800;
+            padding: 12px 28px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            background: #eef2f7;
+            color: #2c3e50;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        button.primary {
+            background: #1a6d8f;
+            color: white;
+        }
+        button.primary:hover {
+            background: #0e526e;
+            transform: translateY(-2px);
+        }
+        button.secondary:hover {
+            background: #d4e0e9;
+            transform: translateY(-1px);
+        }
+        .result-area {
+            background: #eef3fa;
+            border-radius: 28px;
+            padding: 18px 22px;
+            margin-top: 20px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.15rem;
+            border: 1px solid #bdd4e2;
+        }
+        .result-pass {
+            color: #0c6b4b;
+            background: #dff0e8;
+        }
+        .result-fail {
+            color: #b13e3a;
+            background: #ffe9e7;
+        }
+        hr {
+            margin: 12px 0;
+            border-color: #cde0ea;
+        }
+        .small-note {
+            font-size: 0.72rem;
+            color: #5f7f9c;
+            text-align: center;
+            margin-top: 22px;
+            background: #f5f9fe;
+            padding: 8px 12px;
+            border-radius: 30px;
+        }
+        @media (max-width: 650px) {
+            .exam-container { padding: 16px; }
+            .q-text { font-size: 1rem; padding: 10px 14px; }
+            .option { padding: 8px 14px; }
+            .option label { font-size: 0.85rem; }
+            button { padding: 10px 20px; font-size: 0.9rem; }
+        }
+        .bold-text {
+            font-weight: 800;
+        }
+        /* 模仿原生app的简洁滚动 */
+        html {
+            -webkit-overflow-scrolling: touch;
+        }
+    </style>
+</head>
+<body>
+
+<div class="exam-container" id="examApp">
+    <div class="exam-header">
+        <div class="title-section">
+            <h1>🏗️ 特定技能2号<br><span style="font-size:1rem;">【建築分野】JAC模試</span></h1>
+            <p>一般社団法人 建設技能人材機構  CBT トライアル版</p>
+        </div>
+        <div class="score-area" id="scoreStatus">📌 4問 / 未受験</div>
+    </div>
+
+    <div id="questionsContainer"></div>
+
+    <div class="action-buttons">
+        <button class="primary" id="submitBtn">✅ 採点＆結果を保存</button>
+        <button class="secondary" id="resetBtn">🔄 リセット / 再挑戦</button>
+    </div>
+
+    <div id="resultPanel" class="result-area" style="display: none;"></div>
+    <div class="small-note">
+        ⚡ 全4問・4択 | 合格基準85点以上(全問正解で合格)<br>
+        📱 「ホーム画面に追加」でアプリ感覚で使えます
+    </div>
+</div>
+
+<script>
+    // ------------------------------
+    // 特定技能2号「建築分野」完全依照 JAC 官方学科范围编写
+    // 範囲: 職長の職務、現場管理、安全衛生活動、図面の理解、建設業の理解・関連法規
+    // ------------------------------
+    const QUESTIONS = [
+        {   
+            text: "建設現場における「職長」の職務として、最も適切なものは次のうちどれか。",
+            options: [
+                "A. 労働者を直接指揮し、見積書の作成や積算を行うこと",
+                "B. 関係法令に基づき、作業手順の決定、作業中の指揮及び安全確保、作業方法の指示・改善を行うこと",
+                "C. 発注者との契約変更の交渉を主導し、現場の工程表を作成すること",
+                "D. 主に労務管理のみを担当し、安全衛生教育は別の安全担当者に任せること"
+            ],
+            correct: "B",
+            explanation: "職長は労働安全衛生法及び建設業法において作業直接指揮監督者として、作業手順の決定・安全確保・指示改善が法定義務である。見積や発注者交渉は上位管理職の役割。"
+        },
+        {   
+            text: "現場の安全衛生活動に関する記述として、特定技能2号に求められる適切なものはどれか。",
+            options: [
+                "A. 危険性又は有害性等の調査（リスクアセスメント）は、行政の監督時のみ実施すればよい。",
+                "B. 作業開始前のKY(危険予知)活動は、毎朝の朝礼に加えて、作業内容変更時や新たな機械導入の際にも実施する。",
+                "C. 保護具の着用は個人の判断に任せ、職長は時間の節約のために指導を省略できる。",
+                "D. 安全パトロールは安全管理者のみが行い、職長は作業指示に専念すべきである。"
+            ],
+            correct: "B",
+            explanation: "KY活動は常にリスク変化に応じて実施すべき。リスクアセスメントは日常的に行い、保護具の指導は職長の義務であり、安全パトロールは全員参加が基本。"
+        },
+        {   
+            text: "建築工事図面（躯体図）に関する理解として、誤っている記述はどれか。",
+            options: [
+                "A. 構造図における「梁（はり）」の記号は通常「B」で表され、柱は「C」で示されることが多い。",
+                "B. 寸法線の引出し線や墨出し図では、基準となるレベル（GL, FLなど）の高さを確認する必要がある。",
+                "C. 施工図には、鉄筋のかぶり厚さやあき寸法などの詳細情報が含まれており、現場管理に必須である。",
+                "D. 図面に記載された「仕上表」は電気設備や空調設備の系統のみを示すものであり、建築躯体とは関係ない。"
+            ],
+            correct: "D",
+            explanation: "仕上表（仕上げ表）は床・壁・天井の仕上げ材、下地など躯体と連携する重要情報を記載。電気設備系統図とは全く異なる。A,B,Cは図面読解の基本として正しい。"
+        },
+        {   
+            text: "建設業法及び労働安全衛生法等の関連法令に基づく「現場管理」の説明として、最も適切なものはどれか。",
+            options: [
+                "A. 請負金額が500万円未満の工事（建築一式工事を除く）では、主任技術者の選任は不要である。",
+                "B. 元方安全管理者は全ての下請け事業場の労働者に対して、直接作業指示を出す義務を負う。",
+                "C. 特定技能2号の外国人建設技能者は、現場での指揮命令系統が不明瞭でも、自己責任で作業を進められる。",
+                "D. 法定の安全衛生教育（職長教育等）は建設業では任意であり、現場の裁量に委ねられる。"
+            ],
+            correct: "A",
+            explanation: "建設業法では軽微な工事（500万円未満の建築一式以外）は主任技術者の選任義務免除のケースがある。B:元方安全管理者の役割は統括管理。C:指揮命令系統は法令順守上必須。D:職長教育など安全衛生教育は法定義務。"
+        }
+    ];
+
+    // 全局状态
+    let userAnswers = ['', '', '', ''];
+    let examSubmitted = false;
+    let feedbackDivs = [];
+
+    // DOM
+    const questionsContainer = document.getElementById('questionsContainer');
+    const submitBtn = document.getElementById('submitBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const resultPanel = document.getElementById('resultPanel');
+    const scoreStatusSpan = document.getElementById('scoreStatus');
+
+    // Helper: エスケープ
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) { return c; });
+    }
+
+    // レンダリング
+    function renderQuestions() {
+        questionsContainer.innerHTML = '';
+        feedbackDivs = [];
+        QUESTIONS.forEach((q, idx) => {
+            const qCard = document.createElement('div');
+            qCard.className = 'question-card';
+            qCard.setAttribute('data-qidx', idx);
+            
+            const qTextDiv = document.createElement('div');
+            qTextDiv.className = 'q-text';
+            qTextDiv.innerHTML = `<span class="bold-text">問${idx+1}.</span> ${escapeHtml(q.text)}`;
+            
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'options';
+            
+            // 生成4択
+            q.options.forEach((opt, optIdx) => {
+                const letter = String.fromCharCode(65+optIdx);
+                const optValue = letter;
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = `q${idx}`;
+                radio.value = optValue;
+                radio.id = `q${idx}_${optValue}`;
+                if (userAnswers[idx] === optValue) {
+                    radio.checked = true;
+                }
+                radio.addEventListener('change', (e) => {
+                    if (examSubmitted === false) {
+                        userAnswers[idx] = e.target.value;
+                        if (feedbackDivs[idx]) {
+                            feedbackDivs[idx].classList.remove('show');
+                            feedbackDivs[idx].innerHTML = '';
+                        }
+                    } else {
+                        // 提出済みでも変更したら再評価可能にする
+                        if (examSubmitted === true) {
+                            examSubmitted = false;
+                            resultPanel.style.display = 'none';
+                            scoreStatusSpan.innerText = "✏️ 答案変更中 (再評価してください)";
+                            feedbackDivs.forEach(fb => {
+                                if(fb) {
+                                    fb.classList.remove('show');
+                                    fb.innerHTML = '';
+                                }
+                            });
+                        }
+                        userAnswers[idx] = e.target.value;
+                        if (feedbackDivs[idx]) {
+                            feedbackDivs[idx].classList.remove('show');
+                            feedbackDivs[idx].innerHTML = '';
+                        }
+                    }
+                });
+                
+                const label = document.createElement('label');
+                label.htmlFor = `q${idx}_${optValue}`;
+                label.innerText = `${letter}. ${opt}`;
+                optionDiv.appendChild(radio);
+                optionDiv.appendChild(label);
+                optionsDiv.appendChild(optionDiv);
+            });
+            
+            const feedbackDiv = document.createElement('div');
+            feedbackDiv.className = 'mistake-feedback';
+            qCard.appendChild(qTextDiv);
+            qCard.appendChild(optionsDiv);
+            qCard.appendChild(feedbackDiv);
+            questionsContainer.appendChild(qCard);
+            feedbackDivs.push(feedbackDiv);
+        });
+    }
+
+    // txtファイルダウンロード (ファイル名固定: 特定技能2号_建筑分野_模擬試験_結果.txt)
+    function downloadTxtFile(content, filename) {
+        const blob = new Blob([content], {type: "text/plain;charset=utf-8"});
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+
+    // 採点 + 誤問題TXT出力 + フィードバック表示
+    function evaluateAndSave() {
+        const allAnswered = userAnswers.every(ans => ans !== '');
+        if (!allAnswered) {
+            alert("⚠️ 全ての問題に回答してください。未選択の設問があります。");
+            return false;
+        }
+        
+        let correctCount = 0;
+        const details = [];  // 各問の詳細
+        for (let i = 0; i < QUESTIONS.length; i++) {
+            const q = QUESTIONS[i];
+            const userAns = userAnswers[i];
+            const isCorrect = (userAns === q.correct);
+            if (isCorrect) correctCount++;
+            details.push({
+                index: i,
+                isCorrect: isCorrect,
+                userAns: userAns,
+                correctAns: q.correct,
+                questionText: q.text,
+                options: [...q.options],
+                explanation: q.explanation
+            });
+        }
+        
+        const total = QUESTIONS.length;
+        const scorePercent = (correctCount / total) * 100;
+        const isPass = (scorePercent >= 85);  // 4問中全問正解(100点)で合格, 3問だと75点で不合格
+        const roundedScore = Math.round(scorePercent);
+        
+        // 更新ステータス
+        scoreStatusSpan.innerHTML = `🎯 ${roundedScore}点 / 100点 ${isPass ? '✅合格' : '❌不合格'}`;
+        
+        // 結果パネル表示
+        resultPanel.style.display = 'block';
+        resultPanel.className = `result-area ${isPass ? 'result-pass' : 'result-fail'}`;
+        resultPanel.innerHTML = `<strong>${isPass ? '🎉 合格です！ おめでとうございます 🎉' : '📘 不合格です。もう一度学習しましょう'}</strong><br>
+                                 得点: ${roundedScore}点 (合格ライン85点以上) ／ 正解数: ${correctCount}/${total}`;
+        
+        // 各問フィードバック表示 (正誤両方解説表示)
+        for (let i = 0; i < details.length; i++) {
+            const d = details[i];
+            const fbDiv = feedbackDivs[i];
+            if (!fbDiv) continue;
+            if (!d.isCorrect) {
+                const userLetter = d.userAns;
+                const correctLetter = d.correctAns;
+                const optMap = { 'A':0, 'B':1, 'C':2, 'D':3 };
+                let userOptText = (optMap[userLetter] !== undefined) ? d.options[optMap[userLetter]] : "不明";
+                let correctOptText = (optMap[correctLetter] !== undefined) ? d.options[optMap[correctLetter]] : "不明";
+                fbDiv.innerHTML = `
+                    <strong>❌ 不正解</strong><br>
+                    <strong>あなたの選択:</strong> ${userLetter}. ${escapeHtml(userOptText)}<br>
+                    <strong>正答:</strong> ${correctLetter}. ${escapeHtml(correctOptText)}<br>
+                    <strong>解説:</strong> ${escapeHtml(d.explanation)}
+                `;
+                fbDiv.classList.add('show');
+                fbDiv.classList.remove('feedback-correct');
+                fbDiv.style.background = "#fff1f0";
+                fbDiv.style.borderLeftColor = "#d9534f";
+            } else {
+                fbDiv.innerHTML = `<strong>✅ 正解</strong><br>解説: ${escapeHtml(d.explanation)}`;
+                fbDiv.classList.add('show');
+                fbDiv.classList.add('feedback-correct');
+                fbDiv.style.background = "#e0f3e8";
+                fbDiv.style.borderLeftColor = "#2c8c5a";
+            }
+        }
+        
+        // ----- テキストファイル生成(誤問題のみ + 正誤情報を含む) -----
+        const wrongEntries = details.filter(d => !d.isCorrect);
+        let txtContent = "";
+        const examTitle = "【特定技能2号 建築分野】模擬試験 結果レポート\n";
+        const timestamp = new Date().toLocaleString('ja-JP', { hour12: false });
+        txtContent += `${examTitle}実施日時: ${timestamp}\n`;
+        txtContent += `総得点: ${roundedScore}点 / 100点 (合格基準85点)  → ${isPass ? '合格' : '不合格'}\n`;
+        txtContent += `正解数: ${correctCount}/${total}\n`;
+        txtContent += "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n";
+        
+        if (wrongEntries.length === 0) {
+            txtContent += "✨ 全問正解です！素晴らしい合格です！ ✨\n";
+        } else {
+            txtContent += `【 誤問一覧 】（${wrongEntries.length}問）\n\n`;
+            for (let i = 0; i < wrongEntries.length; i++) {
+                const w = wrongEntries[i];
+                const qNum = w.index + 1;
+                const optMapIdx = { 'A':0, 'B':1, 'C':2, 'D':3 };
+                const userFullText = (w.userAns && optMapIdx[w.userAns] !== undefined) ? w.options[optMapIdx[w.userAns]] : "未選択";
+                const correctFullText = (w.correctAns && optMapIdx[w.correctAns] !== undefined) ? w.options[optMapIdx[w.correctAns]] : "";
+                txtContent += `問${qNum}: ${w.questionText}\n`;
+                txtContent += `【あなたの回答】${w.userAns}. ${userFullText}\n`;
+                txtContent += `【正解】${w.correctAns}. ${correctFullText}\n`;
+                txtContent += `【解説】${w.explanation}\n`;
+                txtContent += `----------------------------------------\n`;
+            }
+        }
+        txtContent += `\n※ JAC公式出題範囲に基づく CBT形式模擬試験\n`;
+        
+        // ファイル名: 原文档名称相同（固定名）
+        const fileName = "特定技能2号_建筑分野_模擬試験_結果.txt";
+        downloadTxtFile(txtContent, fileName);
+        
+        examSubmitted = true;
+        return true;
+    }
+    
+    // リセット機能
+    function resetExam() {
+        userAnswers = ['', '', '', ''];
+        examSubmitted = false;
+        // 全てのラジオボタンのチェックを外す
+        for (let i = 0; i < QUESTIONS.length; i++) {
+            const radios = document.querySelectorAll(`input[name="q${i}"]`);
+            radios.forEach(radio => radio.checked = false);
+        }
+        // フィードバックをすべて非表示＆クリア
+        for (let i = 0; i < feedbackDivs.length; i++) {
+            if (feedbackDivs[i]) {
+                feedbackDivs[i].classList.remove('show');
+                feedbackDivs[i].innerHTML = '';
+                feedbackDivs[i].style.background = "";
+                feedbackDivs[i].classList.remove('feedback-correct');
+                feedbackDivs[i].classList.add('mistake-feedback');
+            }
+        }
+        resultPanel.style.display = 'none';
+        scoreStatusSpan.innerText = "🔄 リセット完了 / 再受験可能";
+        // 追加でヘッダースタイル
+    }
+    
+    // 初期化 + イベント登録
+    renderQuestions();
+    
+    submitBtn.addEventListener('click', () => {
+        evaluateAndSave();
+    });
+    
+    resetBtn.addEventListener('click', () => {
+        resetExam();
+    });
+    
+    // 初期スコア表示調整
+    scoreStatusSpan.innerText = "📋 4問 / 解答を選んでください";
+    
+    // PWA的な挙動補助: インストールプロンプトは不要だが、 apple-mobile-web-app対応済み
+    // デバイスがホーム画面追加を検出できるように
+    if ('serviceWorker' in navigator) {
+        // オプション: 完全なオフラインは不要だが、何もしない
+    }
+    
+    // 追加: 指でタッチしやすいようにラジオエリア全体をクリックで選択
+    document.addEventListener('click', function(e) {
+        const optionDiv = e.target.closest('.option');
+        if (optionDiv) {
+            const radio = optionDiv.querySelector('input[type="radio"]');
+            if (radio && !radio.checked) {
+                radio.checked = true;
+                // イベント手動発火
+                const changeEvent = new Event('change', { bubbles: true });
+                radio.dispatchEvent(changeEvent);
+            }
+        }
+    });
+</script>
+</body>
+</html>
